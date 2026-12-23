@@ -59,23 +59,19 @@ Se você tocar em **Parar** na notificação, o agendador só volta quando abrir
 Se você liga o monitor 👁 numa janela de **perfil**, ele fica salvo no perfil (aparece 👁 na lista). Ao abrir o perfil
 de novo, o monitor volta sozinho. Desligar o monitor na janela remove do perfil. Editar o perfil não apaga o monitor.
 
-## Assinatura fixa (atualizar sem desinstalar)
-No Termux, dentro da pasta do repositório: `bash tools/gerar-chave.sh`. Ele cria uma chave própria (uma vez) e guarda
-nos *secrets* do GitHub (`FB_KEYSTORE_B64`, `FB_KEYSTORE_PASSWORD`, `FB_KEY_ALIAS`, `FB_KEY_PASSWORD`).
-O release do GitHub Actions passa a sair sempre com a mesma assinatura.
-**Guarde o arquivo `~/floatbrowser.jks` e a senha `~/floatbrowser.pass` em local seguro**: sem eles não dá para atualizar por cima.
-Na primeira vez, desinstale a versão antiga (assinada com outra chave) antes de instalar.
+## Assinatura (uso pessoal)
+O app usa uma chave fixa que já está no repositório (`app/debug.keystore`, senha `android`). Não precisa de secrets
+nem de guardar arquivos: todo build sai com a mesma assinatura e instala por cima do anterior.
+Na primeira vez com essa chave, desinstale a versão antiga (assinada com outra chave) antes de instalar.
+Não publique o app para outras pessoas com essa chave.
 
 ## Compilar
 ```
 gradle wrapper --gradle-version 8.7   # uma vez; gera ./gradlew (commite os arquivos gerados)
 ./gradlew testDebugUnitTest           # testes unitários
 ./gradlew assembleDebug               # APK debug
-./gradlew assembleRelease             # APK release (assinado se FB_KEYSTORE estiver definido, senão chave debug)
+./gradlew assembleRelease             # APK release (mesma chave fixa)
 ```
-Assinatura de release (variáveis de ambiente): `FB_KEYSTORE`, `FB_KEYSTORE_PASSWORD`, `FB_KEY_ALIAS`, `FB_KEY_PASSWORD`.
-No GitHub Actions, crie os secrets `FB_KEYSTORE_B64` (keystore em base64), `FB_KEYSTORE_PASSWORD`,
-`FB_KEY_ALIAS`, `FB_KEY_PASSWORD`.
 
 ## Fixar a versão do GeckoView
 `gradle.properties` traz `geckoVersion=[128.0,134.0)` (faixa original). Depois de um build, o resumo do

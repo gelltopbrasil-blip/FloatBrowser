@@ -6,9 +6,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-env:
-  # Opcional: secrets para assinar o release (sem eles, o release usa a chave debug)
-  KS_B64: ${{ secrets.FB_KEYSTORE_B64 }}
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,14 +15,6 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 8.7 }
-      - name: Keystore (opcional)
-        if: env.KS_B64 != ''
-        run: |
-          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/fb.jks"
-          echo "FB_KEYSTORE=$RUNNER_TEMP/fb.jks" >> "$GITHUB_ENV"
-          echo "FB_KEYSTORE_PASSWORD=${{ secrets.FB_KEYSTORE_PASSWORD }}" >> "$GITHUB_ENV"
-          echo "FB_KEY_ALIAS=${{ secrets.FB_KEY_ALIAS }}" >> "$GITHUB_ENV"
-          echo "FB_KEY_PASSWORD=${{ secrets.FB_KEY_PASSWORD }}" >> "$GITHUB_ENV"
       - name: Gerar APKs (debug e release)
         # --continue: se o release falhar (ex.: chave de assinatura errada), o APK debug ainda é gerado
         run: gradle assembleDebug assembleRelease --continue --no-daemon

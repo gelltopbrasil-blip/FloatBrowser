@@ -19,20 +19,20 @@ android {
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
 
-    // Assinatura de release opcional via variáveis de ambiente; sem elas usa a chave debug
-    val hasKs = System.getenv("FB_KEYSTORE") != null
+    // Uso pessoal: debug e release usam a mesma chave fixa (app/debug.keystore, senha "android"),
+    // que fica no repositório. Assim toda atualização instala por cima, sem secrets nem arquivos para guardar.
     signingConfigs {
-        if (hasKs) create("release") {
-            storeFile = file(System.getenv("FB_KEYSTORE"))
-            storePassword = System.getenv("FB_KEYSTORE_PASSWORD")
-            keyAlias = System.getenv("FB_KEY_ALIAS")
-            keyPassword = System.getenv("FB_KEY_PASSWORD")
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
         }
     }
     buildTypes {
         release {
             isMinifyEnabled = false   // GeckoView usa JNI; ligue só depois de testar regras do R8
-            signingConfig = signingConfigs.getByName(if (hasKs) "release" else "debug")
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
     testOptions { unitTests.isReturnDefaultValues = true }
